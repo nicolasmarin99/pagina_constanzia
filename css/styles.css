@@ -1,0 +1,112 @@
+﻿    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --font-display: 'Fraunces', serif;
+      --font-body: 'DM Sans', sans-serif;
+      --background:        hsl(35, 30%, 94%);
+      --foreground:        hsl(0, 0%, 100%);
+      --muted-foreground:  hsl(35, 15%, 85%);
+      --primary:           hsl(18, 50%, 57%);
+      --sage-light:        hsl(120, 25%, 70%);
+      --terracotta-light:  hsl(18, 50%, 75%);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-body); background: var(--background); overflow-x: hidden; }
+    #root { width: 100%; }
+
+    /* Liquid Glass */
+    .liquid-glass {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.15);
+      position: relative; overflow: hidden;
+    }
+    .liquid-glass::before {
+      content: ''; position: absolute; inset: 0;
+      border-radius: inherit; padding: 1.4px;
+      background: linear-gradient(180deg,
+        rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.18) 20%,
+        rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%,
+        rgba(255,255,255,0.18) 80%, rgba(255,255,255,0.5) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+    }
+
+    /* Animations */
+    @keyframes fade-rise {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .anim-0 { animation: fade-rise 0.9s ease-out 0s both; }
+    .anim-1 { animation: fade-rise 0.9s ease-out 0.2s both; }
+    .anim-2 { animation: fade-rise 0.9s ease-out 0.4s both; }
+    .anim-3 { animation: fade-rise 0.9s ease-out 0.6s both; }
+    @keyframes bounce-y {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(6px); }
+    }
+    .scroll-hint { animation: bounce-y 2.2s ease-in-out infinite; }
+
+    /* Nav */
+    .nav-link {
+      background: none; border: none; cursor: pointer;
+      font-family: var(--font-body); font-size: 0.875rem;
+      color: rgba(255,255,255,0.55); transition: color 0.2s;
+      letter-spacing: 0.01em; padding: 0;
+    }
+    .nav-link:hover, .nav-link.active { color: white; }
+    @media (max-width: 767px) {
+      .nav-desktop { display: none !important; }
+      .hamburger   { display: flex !important; }
+    }
+
+    /* Section light */
+    .section-light { background: hsl(35,18%,96%); }
+    .section-dark-green { background: hsl(120,12%,14%); }
+    .section-dark-warm { background: hsl(35,20%,12%); }
+
+    /* Cards */
+    .service-card {
+      background: white; border-radius: 1.25rem; padding: 2rem;
+      border: 1px solid hsl(35,20%,90%);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .service-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.07); }
+
+    input, textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      color: white;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus { border-color: rgba(255,255,255,0.3); }
+
+    .pill-btn {
+      border: none; border-radius: 9999px; cursor: pointer;
+      font-family: var(--font-body); font-weight: 500;
+      transition: transform 0.2s ease;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .pill-btn:hover { transform: scale(1.03); }
+
+    /* Falling elements — Servicios section */
+    @keyframes falling {
+      0%   { transform: translateY(-60px) translateX(0px) rotate(0deg); opacity: 0; }
+      10%  { opacity: var(--el-opacity, 0.5); }
+      50%  { transform: translateY(50vh) translateX(calc(var(--el-drift, 20px) * 0.6)) rotate(calc(var(--el-rotate, 180deg) * 0.5)); }
+      90%  { opacity: var(--el-opacity, 0.5); }
+      100% { transform: translateY(110vh) translateX(var(--el-drift, 20px)) rotate(var(--el-rotate, 180deg)); opacity: 0; }
+    }
+    .falling-el {
+      position: absolute;
+      pointer-events: none;
+      animation: falling var(--el-duration, 7s) ease-in-out forwards;
+      top: 0;
+      will-change: transform, opacity;
+    }
