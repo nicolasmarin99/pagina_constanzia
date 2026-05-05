@@ -1,0 +1,18 @@
+{
+  "name": "design_handoff_constanzia",
+  "version": "1.0.0",
+  "description": "## Overview Landing page completa para Constanzia Nutricional, la práctica de nutrición de Constanza Villagrán. Incluye hero con video fullscreen, secciones de servicios, sobre mí, proceso, testimonios y contacto. Todos los CTAs redirigen a WhatsApp.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "gsap": "^3.15.0"
+  }
+}

@@ -646,17 +646,61 @@ function NavBar({ navBlur, sageColor, onBook, activeSection }) {
    HERO
 ══════════════════════════════════════ */
 function HeroSection({ tweaks, onBook }) {
-  const videoRef = useRef(null);
+  const videoRef   = useRef(null);
+  const taglineRef = useRef(null);
+  const titleRef   = useRef(null);
+  const subtitleRef = useRef(null);
+
   useEffect(() => {
-    const vid = videoRef.current;if (!vid) return;
-    vid.muted = true;
-    vid.volume = 0;
+    const vid = videoRef.current; if (!vid) return;
+    vid.muted = true; vid.volume = 0;
     const saved = parseFloat(localStorage.getItem('hero_vid_time') || '0');
     if (saved > 0) vid.currentTime = saved;
     const save = () => localStorage.setItem('hero_vid_time', vid.currentTime);
     vid.addEventListener('timeupdate', save);
     return () => vid.removeEventListener('timeupdate', save);
   }, []);
+
+  useEffect(() => {
+    gsap.registerPlugin(CustomEase);
+    CustomEase.create('breathe', 'M0,0 C0.1,0 0.2,0.4 0.3,0.65 0.55,0.95 0.65,1.02 0.82,1.004 1,1 1,1 1,1');
+
+    const tl = gsap.timeline();
+
+    // Tagline — bloque completo
+    tl.from(taglineRef.current, {
+      opacity: 0, y: 14, duration: 0.9, ease: 'power3.out'
+    });
+
+    // Título — palabra por palabra
+    const titleWords = titleRef.current.querySelectorAll('.hw');
+    tl.from(titleWords, {
+      opacity: 0, y: 26, scale: 0.92, duration: 0.85, stagger: 0.07, ease: 'breathe'
+    }, '-=0.5');
+
+    // Blur extra en las palabras itálicas
+    const italicWords = titleRef.current.querySelectorAll('.hw-italic');
+    tl.from(italicWords, {
+      filter: 'blur(6px)', duration: 1, stagger: 0.07, ease: 'power2.out'
+    }, '<');
+
+    // Subtítulo — palabra por palabra
+    const subtitleWords = subtitleRef.current.querySelectorAll('.hw');
+    tl.from(subtitleWords, {
+      opacity: 0, y: 14, duration: 0.55, stagger: 0.035, ease: 'power2.out'
+    }, '-=0.5');
+
+    return () => tl.kill();
+  }, []);
+
+  const W = (word, italic = false) =>
+    <span className={italic ? 'hw hw-italic' : 'hw'}
+      style={{ display: 'inline-block', marginRight: '0.22em',
+        ...(italic ? { fontStyle: 'italic', color: tweaks.accentColor } : {}) }}>
+      {word}
+    </span>;
+
+  const subtitleText = 'Soy Constanza Villagrán, nutricionista especializada en nutricion clinica, en este camino te acompaño a construir hábitos sostenibles, sin dietas restrictivas ni culpa solo educación, escucha, y un plan que sí encaja en tu vida.';
 
   return (
     <section id="hero" style={{ position: 'relative', width: '100%', minHeight: '100vh', overflow: 'hidden', background: '#100d07' }}>
@@ -670,13 +714,23 @@ function HeroSection({ tweaks, onBook }) {
 
           <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
             <main style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '8rem 1.5rem 6rem' }}>
-              <p className="anim-0" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.25em', color: tweaks.sageColor, fontFamily: 'var(--font-body)', fontWeight: 500, marginBottom: '1.75rem' }}>{tweaks.tagline}</p>
-              <h1 className="anim-1" style={{ fontFamily: 'var(--font-display)', fontSize: `${tweaks.headingSize}px`, fontWeight: 400, lineHeight: 0.95, letterSpacing: '-0.03em', color: 'white', maxWidth: '1000px', textWrap: 'balance' }}>
-                Tu{' '}<em style={{ fontStyle: 'italic', color: tweaks.accentColor }}>relación con la comida</em>,{' '}reescrita con calma.
-              </h1>
-              <p className="anim-2" style={{ color: 'var(--muted-foreground)', fontSize: '1.0625rem', lineHeight: 1.7, maxWidth: '580px', marginTop: '2rem', fontFamily: 'var(--font-body)' }}>
-                Soy Constanza Villagrán, nutricionista titulada. Te acompaño a construir hábitos sostenibles, sin dietas restrictivas ni culpa, solo educación, escucha, y un plan que sí encaja en tu vida.
+
+              <p ref={taglineRef} style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.25em', color: tweaks.sageColor, fontFamily: 'var(--font-body)', fontWeight: 500, marginBottom: '1.75rem' }}>
+                {tweaks.tagline}
               </p>
+
+              <h1 ref={titleRef} style={{ fontFamily: 'var(--font-display)', fontSize: `${tweaks.headingSize}px`, fontWeight: 400, lineHeight: 1.05, letterSpacing: '-0.03em', color: 'white', maxWidth: '1000px' }}>
+                {W('Tu')}
+                {W('relación', true)}{W('con', true)}{W('la', true)}{W('comida,', true)}
+                {W('reescrita')}{W('con')}{W('calma.')}
+              </h1>
+
+              <p ref={subtitleRef} style={{ color: 'var(--muted-foreground)', fontSize: '1.0625rem', lineHeight: 1.7, maxWidth: '580px', marginTop: '2rem', fontFamily: 'var(--font-body)' }}>
+                {subtitleText.split(' ').map((word, i) =>
+                  <span key={i} className="hw" style={{ display: 'inline-block', marginRight: '0.25em' }}>{word}</span>
+                )}
+              </p>
+
               <button onClick={onBook} className="liquid-glass pill-btn anim-3"
           style={{ padding: '1.125rem 3.5rem', fontSize: '1rem', color: 'white', marginTop: '3rem', background: 'rgba(255,255,255,0.07)', border: 'none' }}>
                 {tweaks.ctaText} <ArrowRight />
@@ -800,6 +854,91 @@ function ServiciosSection({ onBook, sageColor, accentColor }) {
           </div>
         </section>);
 
+}
+
+/* ══════════════════════════════════════
+   TRANSFORMACIÓN — SVG MORPH
+══════════════════════════════════════ */
+const PATH_GORDO   = 'M150 8 C193 8 218 32 218 68 C218 92 204 105 182 112 C234 118 272 140 278 170 C290 200 285 238 272 262 C262 280 248 292 242 308 C238 328 236 350 234 372 C232 390 228 408 220 416 C208 420 188 420 176 416 C168 412 163 402 162 390 C161 372 160 350 158 330 C157 316 155 305 150 298 C145 305 143 316 142 330 C140 350 139 372 138 390 C137 402 132 412 124 416 C112 420 92 420 80 416 C72 408 68 390 66 372 C64 350 62 328 58 308 C52 292 38 280 28 262 C15 238 10 200 22 170 C28 140 66 118 118 112 C96 105 82 92 82 68 C82 32 107 8 150 8 Z';
+const PATH_MEDIO   = 'M150 12 C186 12 208 34 208 66 C208 86 196 100 176 106 C215 112 245 128 252 152 C264 175 262 210 255 232 C250 248 242 260 238 275 C235 295 233 318 231 342 C229 362 228 382 226 404 C222 414 208 418 198 415 C187 412 181 402 180 390 C179 372 178 350 176 328 C175 312 173 300 150 292 C127 300 125 312 124 328 C122 350 121 372 120 390 C119 402 113 412 102 415 C92 418 78 414 74 404 C72 382 71 362 69 342 C67 318 65 295 62 275 C58 260 50 248 45 232 C38 210 36 175 48 152 C55 128 85 112 124 106 C104 100 92 86 92 66 C92 34 114 12 150 12 Z';
+const PATH_DELGADO = 'M150 16 C180 16 198 36 198 62 C198 80 188 93 172 99 C200 105 222 118 228 138 C240 158 240 188 235 210 C232 226 226 240 224 254 C222 274 220 298 218 324 C216 348 215 370 214 396 C212 410 202 417 193 415 C183 413 178 404 177 392 C176 372 175 350 174 326 C173 308 172 295 150 288 C128 295 127 308 126 326 C125 350 124 372 123 392 C122 404 117 413 107 415 C98 417 88 410 86 396 C85 370 84 348 82 324 C80 298 78 274 76 254 C74 240 68 226 65 210 C60 188 60 158 72 138 C78 118 100 105 128 99 C112 93 102 80 102 62 C102 36 120 16 150 16 Z';
+
+const ROAD = 'M 60,420 C 180,420 230,180 370,230 C 510,280 560,90 700,140 C 840,190 920,380 1080,310 C 1148,280 1168,220 1200,190';
+
+function TransformacionSection({ sageColor, accentColor }) {
+  const bodyGroupRef  = useRef(null);
+  const particlesRef  = useFallingElements('transformacion');
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger, MorphSVGPlugin, MotionPathPlugin);
+
+    const tl = gsap.timeline();
+
+    tl.to(bodyGroupRef.current, {
+      motionPath: {
+        path: '#roadPath',
+        align: '#roadPath',
+        alignOrigin: [0.5, 1],
+        autoRotate: false,
+        start: 0,
+        end: 1,
+      },
+      duration: 2,
+      ease: 'none',
+    }, 0);
+
+    tl.to('#morphFigure', { morphSVG: '#pathMedioRef',   duration: 1, ease: 'none' }, 0);
+    tl.to('#morphFigure', { morphSVG: '#pathDelgadoRef', duration: 1, ease: 'none' }, 1);
+
+    const st = ScrollTrigger.create({
+      trigger: '#transformacion',
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 3,
+      animation: tl,
+    });
+
+    return () => st.kill();
+  }, []);
+
+  return (
+    <section id="transformacion" style={{ height: '140vh', background: 'hsl(35,18%,96%)' }}>
+      <div style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1.5rem' }}>
+
+        {/* Falling elements */}
+        <div ref={particlesRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0 }} />
+
+        {/* Texto motivador */}
+        <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', padding: '0 2rem' }}>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.75rem,3vw,2.75rem)', fontWeight: 400, lineHeight: 1.15, letterSpacing: '-0.025em', color: 'hsl(35,15%,15%)' }}>
+            Cada paso,{' '}
+            <em style={{ fontStyle: 'italic', color: accentColor }}>una versión más plena</em>
+            {' '}de ti.
+          </h2>
+        </div>
+
+        {/* SVG camino */}
+        <div style={{ width: '100%', maxWidth: '72rem', margin: '0 auto', padding: '0 2rem', overflow: 'hidden', position: 'relative', zIndex: 1 }}>
+          <svg width="100%" height="100%" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid meet">
+            <path id="roadPath" d={ROAD}
+              fill="none"
+              stroke="hsl(35,20%,75%)"
+              strokeWidth="3.5"
+              strokeDasharray="10 8"
+              strokeLinecap="round" />
+            <g ref={bodyGroupRef}>
+              <g transform="scale(0.17) translate(-150,-420)">
+                <path id="morphFigure"    d={PATH_GORDO}   fill="black" />
+                <path id="pathMedioRef"   d={PATH_MEDIO}   fill="none" visibility="hidden" />
+                <path id="pathDelgadoRef" d={PATH_DELGADO} fill="none" visibility="hidden" />
+              </g>
+            </g>
+          </svg>
+        </div>
+
+      </div>
+    </section>
+  );
 }
 
 /* ══════════════════════════════════════
@@ -1465,6 +1604,7 @@ function App() {
           <NavBar navBlur={tweaks.navBlur} sageColor={tweaks.sageColor} onBook={openWSP} activeSection={activeSection} />
           <FadeSection><HeroSection tweaks={tweaks} onBook={openWSP} /></FadeSection>
           <FadeSection><ServiciosSection onBook={openWSP} sageColor={tweaks.sageColor} accentColor={tweaks.accentColor} /></FadeSection>
+          <TransformacionSection sageColor={tweaks.sageColor} accentColor={tweaks.accentColor} />
           <FadeSection><SobreSection sageColor={tweaks.sageColor} accentColor={tweaks.accentColor} /></FadeSection>
           <FadeSection><ProcesoSection onBook={openWSP} sageColor={tweaks.sageColor} accentColor={tweaks.accentColor} /></FadeSection>
           <FadeSection><ResenasSection onBook={openWSP} sageColor={tweaks.sageColor} accentColor={tweaks.accentColor} /></FadeSection>
